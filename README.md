@@ -2,7 +2,9 @@
 
 > **Thèse** : aucun détecteur d'anomalies ne domine partout. On compose les meilleurs (SOTA inclus) et on apprend **quand utiliser lequel**, en caractérisant les domaines de données. La performance vient de la sélection, pas d'un énième détecteur.
 
-Ce dépôt présente la méthodologie et les résultats consolidés du volet **tabulaire**. Projet frère : [anomaly_tsad](https://github.com/cyril-bgs-dev-tech/anomaly_tsad) (séries temporelles). Vue d'ensemble : [portfolio](https://cyril-bgs-dev-tech.github.io/Portfolio/projets_research_Sota_AD_Tab/).
+Ce dépôt présente la méthodologie et les résultats consolidés du volet **tabulaire**. Projet frère : [anomaly_tsad](https://github.com/cyril-bgs-dev-tech/anomaly_tsad) (séries temporelles). Vue d'ensemble : [portfolio](https://cyril-bgs-dev-tech.github.io/Portfolio/anomaly_tabular/).
+
+**📊 Présentation interactive** : [cyril-bgs-dev-tech.github.io/anomaly_tabular](https://cyril-bgs-dev-tech.github.io/anomaly_tabular/) — résultats par domaine, tous les constats (y compris les négatifs), enseignements.
 
 ---
 
@@ -39,8 +41,10 @@ AUROC moyen, validation LODO, hypothèses **préenregistrées** avant les runs :
 | IsolationForest (baseline) | 63.8 | largement dépassée |
 | KNN (meilleur détecteur unique) | 69.8 | le « SOTA single » |
 | Ensemble 18 rails (fusion de rang) | 71.3 | déjà mieux que tout single |
-| **Tuned-domaine (préenregistré)** | **72.5** | +2.7 vs KNN (p = 5.1×10⁻⁷) |
-| Oracle du pool | 78.3 | plafond de sélection parfaite |
+| **Routeur source-strict (préenregistré, LODO groupé par source)** | **72.8** | +3.0 vs KNN — headline |
+| Oracle du pool | 78.7 | plafond de sélection parfaite |
+
+Détail par domaine, résultats bruts par dataset (502 lignes) et code de recalcul : [`results/router_v5.csv`](results/router_v5.csv), [`results/auroc_par_domaine.md`](results/auroc_par_domaine.md).
 
 Champion maison (MRCD) en préenregistrement : +1.5 pt médian vs IForest (p = 1.3×10⁻⁵, 92 datasets natifs), +3.1 pts hors échantillon (74 datasets jamais vus) — effet réel mais **modeste et non dominant** (nul vs KNN), rapporté tel quel.
 
@@ -52,11 +56,11 @@ Champion maison (MRCD) en préenregistrement : +1.5 pt médian vs IForest (p = 1
 
 ## 6. Ce que ça vaut au-dessus d'un système SOTA
 
-Même en partant du meilleur single (KNN 69.8), la composition rapporte **+2.7 pts** aujourd'hui, avec un plafond oracle à **+8.5 pts** : ~70 % du gain accessible est encore dans le **gap de sélection** — pas dans un 19ᵉ détecteur (démontré par screening systématique).
+Même en partant du meilleur single (KNN 69.8), la composition rapporte **+3.0 pts** aujourd'hui, avec un plafond oracle à **+8.9 pts** : l'essentiel du gain accessible est encore dans le **gap de sélection** — pas dans un 19ᵉ détecteur (démontré par screening systématique).
 
 ## 7. Prochaines actions
 
-1. Méta-routeur **par dataset** (kNN-sélecteur → LightGBM en ranking des rails), features label-free, LODO **niché** — battre 72.5
+1. Méta-routeur **par dataset** (kNN-sélecteur → LightGBM en ranking des rails), features label-free, LODO **niché** — battre 72.8
 2. Proxy label-free du régime mal-posé (critère : corr > 0.5) → routage ciblé des foundation models
 3. Fusion pondérée **par point** (la pondération douce bat déjà la fusion plate de +0.9)
 4. Corpus : ~200 datasets natifs + lot de réplication séquestré
@@ -64,6 +68,6 @@ Même en partant du meilleur single (KNN 69.8), la composition rapporte **+2.7 p
 
 ---
 
-**Statut** : recherche active (2026). Le harnais complet et le corpus sont en cours d'extraction pour publication reproductible ; les tables ci-dessus proviennent des runs consolidés (préenregistrements et registre des négatifs tenus tout du long).
+**Statut** : recherche active (2026). Résultats bruts par dataset publiés (`results/router_v5.csv`) ; le harnais de calcul complet reste en cours d'extraction pour republication reproductible — les tables ci-dessus proviennent des runs consolidés (préenregistrements et registre des négatifs tenus tout du long).
 
 📫 cyril.bgs.dev.tech@gmail.com · [Portfolio](https://cyril-bgs-dev-tech.github.io/Portfolio/)

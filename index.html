@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bencher_AD — Détection d'anomalies tabulaires</title>
+<meta name="description" content="Reproduction d'ADBench et benchmark étendu par domaine — routeur non supervisé de détecteurs d'anomalies tabulaires.">
+<style>
+:root{
+ --bg:#f7f5f0;--panel:#fffefb;--panel2:#f1eee7;--ink:#1a1d23;--soft:#606771;--faint:#9099a2;
+ --line:#e6e0d5;--line2:#efeae0;--a1:#1f7a72;--a2:#9a5a2c;--a3:#39568f;
+ --green:#2e7d55;--red:#b03f30;--amber:#9a7514;
+ --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --shadow:0 1px 2px rgba(30,30,25,.04),0 4px 16px rgba(30,30,25,.05);
+}
+@media(prefers-color-scheme:dark){:root{
+ --bg:#0e1114;--panel:#161a1f;--panel2:#1b2027;--ink:#e9e6df;--soft:#98a1ab;--faint:#6b7580;
+ --line:#242b33;--line2:#1e242b;--a1:#4fc3b8;--a2:#d68f5e;--a3:#84a4dd;
+ --green:#5cc088;--red:#e07b6b;--amber:#d6b054;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.28);
+}}
+:root[data-theme="dark"]{--bg:#0e1114;--panel:#161a1f;--panel2:#1b2027;--ink:#e9e6df;--soft:#98a1ab;--faint:#6b7580;--line:#242b33;--line2:#1e242b;--a1:#4fc3b8;--a2:#d68f5e;--a3:#84a4dd;--green:#5cc088;--red:#e07b6b;--amber:#d6b054;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.28)}
+:root[data-theme="light"]{--bg:#f7f5f0;--panel:#fffefb;--panel2:#f1eee7;--ink:#1a1d23;--soft:#606771;--faint:#9099a2;--line:#e6e0d5;--line2:#efeae0;--a1:#1f7a72;--a2:#9a5a2c;--a3:#39568f;--green:#2e7d55;--red:#b03f30;--amber:#9a7514;--shadow:0 1px 2px rgba(30,30,25,.04),0 4px 16px rgba(30,30,25,.05)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+/* ---- sidebar ---- */
+nav.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column;gap:4px}
+.brand{font-weight:720;font-size:16px;letter-spacing:-.01em;margin:0 6px 4px;display:flex;align-items:center;gap:8px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 22%,transparent)}
+.brand-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 6px 20px}
+.navgroup{font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);margin:16px 8px 6px}
+.navlink{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--soft);cursor:pointer;font-size:14px;font-weight:500;border:1px solid transparent;transition:.13s}
+.navlink:hover{background:var(--panel2);color:var(--ink)}
+.navlink.active{background:color-mix(in srgb,var(--a1) 13%,transparent);color:var(--ink);font-weight:640;border-color:color-mix(in srgb,var(--a1) 28%,transparent)}
+.navlink .num{font-family:var(--mono);font-size:11px;color:var(--faint);width:16px}
+.navlink.active .num{color:var(--a1)}
+.themebtn{margin-top:auto;background:none;border:1px solid var(--line);color:var(--soft);border-radius:9px;padding:8px;cursor:pointer;font-size:12px;font-family:var(--mono)}
+/* ---- main ---- */
+main{padding:clamp(28px,4vw,54px) clamp(20px,4vw,60px);max-width:1080px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--a1);margin:0 0 12px}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.08;letter-spacing:-.022em;margin:0 0 14px;font-weight:700;text-wrap:balance}
+h1 em{font-style:normal;color:var(--a1)}
+h2{font-size:20px;letter-spacing:-.01em;margin:38px 0 4px;font-weight:660}
+h3{font-size:12px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:26px 0 10px;font-weight:600}
+.lede{font-size:clamp(15px,1.7vw,17.5px);color:var(--soft);max-width:70ch;margin:0 0 22px}
+p{max-width:72ch}.muted{color:var(--soft)}.small{font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px 20px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.stat .n{font-family:var(--mono);font-size:27px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat .n.g{color:var(--green)}.stat .n.a{color:var(--a1)}.stat .l{font-size:12.5px;color:var(--soft);margin-top:3px}
+.flow{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:14.5px;margin:18px 0}
+.flow b{color:var(--ink)}
+.pill{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--soft);background:var(--panel)}
+.pill.ours{border-color:var(--a1);color:var(--a1);background:color-mix(in srgb,var(--a1) 9%,transparent)}
+/* toggles */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 14px}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:none;background:none;color:var(--soft);font-family:var(--mono);font-size:12px;padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:600}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.seg.cold button.on{color:var(--a3)}.seg.warm button.on{color:var(--a2)}
+.lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+/* tables */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{padding:9px 13px;text-align:right;border-bottom:1px solid var(--line2);font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--soft);font-weight:600;position:sticky;top:0;background:var(--panel)}
+td:first-child,th:first-child{text-align:left;font-weight:500}
+tbody tr:last-child td{border-bottom:none}
+tr.tot td{border-top:2px solid color-mix(in srgb,var(--a1) 45%,var(--line));font-weight:700;background:color-mix(in srgb,var(--a1) 5%,transparent)}
+.best{font-weight:700;color:var(--green)}
+.oecell{color:var(--faint)}
+td .bar{display:inline-block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--a1) 35%,transparent);vertical-align:middle;margin-right:6px}
+.win{font-weight:700}
+.up{color:var(--green);font-weight:600}.dn{color:var(--red);font-weight:600}.fl{color:var(--soft)}
+.note{font-size:12.5px;color:var(--soft);margin-top:10px;max-width:74ch}
+.tag{font-family:var(--mono);font-size:10px;padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:var(--faint)}
+/* tests list */
+.tlist{display:flex;flex-direction:column;gap:2px}
+.trow{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:baseline;padding:11px 4px;border-bottom:1px solid var(--line2)}
+.trow .vd{font-size:18px;line-height:1}.trow .body{font-size:14px}.trow .body b{font-weight:640}
+.trow .res{font-family:var(--mono);font-size:12px;color:var(--soft);white-space:nowrap}
+.lesson{border-left:3px solid var(--a1);background:var(--panel);border:1px solid var(--line);border-left-width:3px;border-radius:10px;padding:14px 18px;margin:12px 0}
+.lesson h4{margin:0 0 4px;font-size:15px}.lesson p{margin:0;font-size:14px;color:var(--soft)}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--faint);font-size:11.5px;font-family:var(--mono)}
+.hidden{display:none}
+@media(max-width:820px){.app{grid-template-columns:1fr}nav.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;overflow-x:auto}.themebtn{margin:0}}
+</style>
+
+<style>
+/* -- extensions portfolio : hero éditorial + petits composants absents du dashboard interne -- */
+.cover{position:relative;padding:8px 0 6px;margin-bottom:6px}
+.cover::before{content:"";position:absolute;top:-20px;right:-40px;width:340px;height:340px;
+  background:radial-gradient(circle, color-mix(in srgb,var(--a1) 16%,transparent) 0%, transparent 72%);
+  pointer-events:none;z-index:0}
+.cover-inner{position:relative;z-index:1}
+.role{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--faint);margin:2px 0 0}
+.metabar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.factcard{background:var(--panel);border:1px solid var(--line);border-radius:13px;
+  box-shadow:var(--shadow);padding:20px 22px;margin:18px 0}
+.factcard .fg{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:680px){.factcard .fg{grid-template-columns:1fr}}
+.factcard h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--faint);margin:0 0 9px;font-weight:600}
+.factcard ul{margin:0;padding-left:17px}
+.factcard li{margin-bottom:7px;font-size:13.5px;color:var(--soft);line-height:1.5}
+.factcard li b{color:var(--ink)}
+.bibline{font-size:13px;color:var(--soft);margin:2px 0}
+.bibline b{color:var(--ink)}
+.modelcard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px}
+.modelcard h5{margin:0 0 4px;font-size:14.5px;font-weight:660;color:var(--ink)}
+.modelcard .venue{font-family:var(--mono);font-size:11px;color:var(--a1);margin-bottom:8px}
+.modelcard p{margin:0;font-size:13px;color:var(--soft)}
+.taxo{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:9px;margin:16px 0}
+.taxo .item{border:1px solid var(--line);background:var(--panel);border-radius:9px;
+  padding:10px 12px;font-size:12.5px}
+.taxo .item .cn{color:var(--ink);font-weight:600;margin-bottom:2px}
+.taxo .item .cs{color:var(--faint);font-family:var(--mono);font-size:11px}
+.taxo .item.ok{border-color:color-mix(in srgb,var(--green) 45%,var(--line))}
+.crosslink{display:inline-flex;align-items:center;gap:6px;margin-top:26px;font-size:14px;
+  color:var(--a1);text-decoration:none;font-weight:600}
+.crosslink:hover{text-decoration:underline}
+.viewwrap{display:none}
+.viewwrap.active{display:block}
+@media print{ nav.side{display:none} .app{display:block} main{max-width:100%;padding:0} }
+</style>
+
+</head>
+<body>
+<div class="app">
+<nav class="side">
+ <div class="brand"><span class="dot"></span>Bencher_AD</div>
+ <div class="brand-sub">Anomaly Detection · Tabulaire</div>
+ <div class="navgroup">Vue d'ensemble</div>
+ <div class="navlink active" data-v="home"><span class="num">◆</span> Benchmarks &amp; Champions</div>
+ <div class="navgroup">Les benchmarks</div>
+ <div class="navlink" data-v="bench"><span class="num">1</span> ADBench <span class="tag">académique</span></div>
+ <div class="navlink" data-v="ext"><span class="num">2</span> Notre extension <span class="tag">502 ds</span></div>
+ <div class="navgroup">Synthèse</div>
+ <div class="navlink" data-v="tests"><span class="num">✓</span> Tous les constats</div>
+ <div class="navlink" data-v="lessons"><span class="num">★</span> Enseignements</div>
+ <button class="themebtn" onclick="toggleTheme()">◐ thème</button>
+</nav>
+<main id="main">
+<div class="viewwrap active" data-v="home">
+<p class="eyebrow">Étude comparative · détection d'anomalies tabulaires</p>
+<h1>Détecter l'anomalie sans nouveau modèle — <em>reproduire, spécialiser, mesurer</em></h1>
+<p class="lede">Peut-on battre les détecteurs tabulaires de référence par la sélection et la
+spécialisation plutôt que par un nouveau modèle ? On reproduit le benchmark académique de
+référence (ADBench), puis on l'étend à 502 jeux de données regroupés par domaine métier pour y
+tester un routeur non supervisé, évalué avec une rigueur statistique stricte.</p>
+<div class="grid g3">
+ <div class="card stat"><div class="n ">502</div><div class="l">jeux de données · 19 domaines métier</div></div>
+ <div class="card stat"><div class="n a">440</div><div class="l">sources indépendantes (regroupement anti-fuite)</div></div>
+ <div class="card stat"><div class="n g">72.8</div><div class="l">AUROC×100 · headline pré-enregistré</div></div>
+</div>
+<h3>La démarche</h3>
+<div class="flow"><b>① ADBench (référence académique).</b> 57 jeux de données, 30 algorithmes,
+NeurIPS 2022 — la référence quasi universelle du domaine. Notre reproduction confirme le
+constat du papier : aucun détecteur profond ne s'impose, IForest reste une base très difficile
+à battre.</div>
+<div class="flow"><b>② Notre extension.</b> ADBench ne distingue pas les domaines métier — or la
+composition des variables change ce qui fonctionne. Sur 502 jeux curés, 19 domaines, un routeur
+non supervisé conditionné par domaine bat systématiquement la fusion plate, sous protocole
+LODO groupé par source (pré-enregistré).</div>
+<div class="flow"><b>③ Ouverture.</b> Le gap restant vers l'oracle, la découverte que le
+scale-up naïf dégrade le système, un résultat différenciant sur le seuillage non supervisé, et
+la comparaison en cours à une baseline publiée concurrente.</div>
+</div><div class="viewwrap" data-v="bench">
+<p class="eyebrow">Benchmark 1 · référence académique</p>
+<h1>ADBench <span class="muted" style="font-size:.55em">Han, Hu, Huang, Jiang &amp; Zhao — NeurIPS 2022</span></h1>
+<p class="lede">Premier benchmark de détection d'anomalies tabulaires à cette échelle : 57 jeux
+de données (47 tabulaires établis + 10 étendus vision/texte) évalués sur 30 algorithmes, près
+de 100 000 expériences. Collaboration Shanghai University of Finance and Economics × Carnegie
+Mellon University, ouvert, référence standard de nombreux travaux depuis.</p>
+<div class="factcard">
+ <div class="fg">
+  <div><h4>Points forts</h4><ul>
+   <li>Échelle inédite lors de sa publication (57 ds × 30 modèles)</li>
+   <li>Protocole systématique et reproductible, code ouvert</li>
+   <li>Référence quasi universelle des papiers suivants sur le sujet</li>
+  </ul></div>
+  <div><h4>Limites connues</h4><ul>
+   <li>Beaucoup de jeux dérivent de la classification (classe rare rebaptisée « anomalie »,
+   pas une anomalie native) — 394/502 de notre propre corpus étendu, à titre d'indication de
+   la prévalence de ce biais dans l'écosystème</li>
+   <li>Aucune notion de domaine métier — tous les jeux traités de façon homogène</li>
+   <li>Un seul régime d'évaluation, pas de test hors-distribution</li>
+  </ul></div>
+ </div>
+</div>
+<h3>Notre reproduction (47 jeux)</h3>
+<div class="controls"><span class="lbl">Métrique</span><span class="pill">AUROC / AUPR — moyennes sur 47 datasets</span></div>
+<div class="scroll"><table><thead><tr><th>Modèle</th><th>AUROC</th><th>AUPR</th></tr></thead><tbody><tr class="tot"><td>★ Champion (nous)</td><td class="best">0.789</td><td>0.408</td></tr><tr class=""><td>MCD</td><td class="">0.776</td><td>0.398</td></tr><tr class=""><td>IForest</td><td class="">0.762</td><td>0.388</td></tr><tr class=""><td>COPOD</td><td class="">0.744</td><td>0.352</td></tr><tr class=""><td>ECOD</td><td class="">0.742</td><td>0.358</td></tr><tr class=""><td>HBOS</td><td class="">0.740</td><td>0.370</td></tr><tr><td>OUTFORMER <span class="pill">référence externe</span></td><td>0.926</td><td class="oecell">—</td></tr></tbody></table></div>
+<p class="note">★ Notre système (méta-routeur label-free MRCD∪IForest∪KNN), seul à dépasser
+IForest de façon significative (+0.027, p=0.001, pré-enregistré). OUTFORMER (modèle fondation
+zero-shot, poids non publics) : score rapporté par ses auteurs sur ADBench, non reproduit ici.</p>
+</div><div class="viewwrap" data-v="ext">
+<p class="eyebrow">Benchmark 2 · notre extension</p>
+<h1>Un benchmark <em>par domaine</em>, curé et vérifié</h1>
+<p class="lede">Corpus élargi filtré strictement : au moins 100 lignes et 3 variables, aucun
+jeu trivialement séparable (AUROC d'une forêt aléatoire supervisée ≤ 0.9995), dédoublonné,
+annoté natif vs proxy. Système évalué : un <b>routeur non supervisé conditionné par domaine</b>,
+en <b>LODO groupé par source</b> (jamais par jeu de données isolé).</p>
+<div class="grid g3">
+ <div class="card stat"><div class="n ">502</div><div class="l">jeux de données curés</div></div>
+ <div class="card stat"><div class="n ">19</div><div class="l">domaines métier</div></div>
+ <div class="card stat"><div class="n ">108/502</div><div class="l">anomalies natives (vs proxy)</div></div>
+</div>
+<h3>Système routé vs les meilleures approches simples, par domaine</h3>
+<div class="scroll"><table><thead><tr><th>Domaine</th><th>n</th><th>Routeur (nous)</th><th>Spécialisé/domaine</th><th>Ensemble fixe</th><th>Oracle</th></tr></thead><tbody><tr><td>Médical</td><td class="muted">45</td><td class="best">69.5</td><td class="">69.4</td><td class="">69.4</td><td class="oecell">74.8</td></tr><tr><td>Pharma</td><td class="muted">40</td><td class="">58.3</td><td class="best">58.7</td><td class="">57.5</td><td class="oecell">61.7</td></tr><tr><td>Vision</td><td class="muted">35</td><td class="best">82.0</td><td class="">80.1</td><td class="">80.1</td><td class="oecell">83.4</td></tr><tr><td>Finance</td><td class="muted">32</td><td class="best">69.9</td><td class="">69.1</td><td class="">69.1</td><td class="oecell">73.5</td></tr><tr><td>Agriculture</td><td class="muted">32</td><td class="">75.0</td><td class="best">76.0</td><td class="">73.3</td><td class="oecell">83.8</td></tr><tr><td>Audio</td><td class="muted">28</td><td class="best">77.4</td><td class="">75.2</td><td class="">74.8</td><td class="oecell">85.6</td></tr><tr><td>Réseau</td><td class="muted">26</td><td class="">66.7</td><td class="best">67.8</td><td class="">65.9</td><td class="oecell">73.1</td></tr><tr><td>Environnement</td><td class="muted">26</td><td class="best">74.5</td><td class="">70.7</td><td class="">64.7</td><td class="oecell">80.3</td></tr><tr><td>Agroalimentaire</td><td class="muted">24</td><td class="">63.8</td><td class="best">65.8</td><td class="best">65.8</td><td class="oecell">73.0</td></tr><tr><td>Industrie</td><td class="muted">23</td><td class="best">79.4</td><td class="">79.2</td><td class="">77.9</td><td class="oecell">82.8</td></tr><tr><td>Activité humaine</td><td class="muted">23</td><td class="best">71.4</td><td class="">70.7</td><td class="">68.9</td><td class="oecell">79.8</td></tr><tr><td>Énergie</td><td class="muted">23</td><td class="">75.5</td><td class="best">77.8</td><td class="">75.3</td><td class="oecell">84.5</td></tr><tr><td>Chimie</td><td class="muted">22</td><td class="best">76.7</td><td class="">75.6</td><td class="">74.7</td><td class="oecell">81.7</td></tr><tr><td>Transport</td><td class="muted">22</td><td class="best">74.9</td><td class="">74.1</td><td class="">74.1</td><td class="oecell">79.9</td></tr><tr><td>Matériaux</td><td class="muted">21</td><td class="">82.0</td><td class="best">83.0</td><td class="">80.7</td><td class="oecell">87.9</td></tr><tr><td>Éducation</td><td class="muted">21</td><td class="best">65.7</td><td class="">64.1</td><td class="">64.0</td><td class="oecell">74.8</td></tr><tr><td>Physique</td><td class="muted">20</td><td class="best">77.4</td><td class="">76.4</td><td class="">76.2</td><td class="oecell">84.0</td></tr><tr><td>Génomique</td><td class="muted">20</td><td class="best">80.8</td><td class="">78.5</td><td class="">79.7</td><td class="oecell">86.9</td></tr><tr><td>Texte</td><td class="muted">19</td><td class="">73.6</td><td class="best">74.7</td><td class="">73.9</td><td class="oecell">79.7</td></tr><tr class="tot"><td>GLOBAL</td><td class="muted">502</td><td>72.79</td><td>72.31</td><td>71.31</td><td class="oecell">78.71</td></tr></tbody></table></div>
+<p class="note">Oracle = sélection parfaite a posteriori (triche les labels de test, plafond
+théorique non déployable). Vert = meilleur de la ligne. Le routeur bat l'ensemble fixe de
++1.48 et la spécialisation simple de +0.48 — protocole et chiffres
+pré-enregistrés avant réplication (29 jeux/sources scellés, jamais vus pendant le réglage).</p>
+</div><div class="viewwrap" data-v="tests">
+<p class="eyebrow">Synthèse</p>
+<h1>Tous les constats <span class="muted" style="font-size:.55em">tabulaire</span></h1>
+<p class="lede">Les expériences du volet tabulaire et leurs verdicts, y compris les négatifs.</p>
+<div class="tlist"><div class="trow"><div class="vd">✅</div><div class="body"><b>ADBench reproduit</b> — <span class="muted">MCD/IForest en tête, aucun ne domine</span></div><div class="res">47 datasets</div></div><div class="trow"><div class="vd">✅</div><div class="body"><b>Champion > IForest</b> — <span class="muted">méta-routeur MRCD∪IF∪KNN, seul à battre IF</span></div><div class="res">+0.027 p=0.001</div></div><div class="trow"><div class="vd">✅</div><div class="body"><b>Routeur source-strict > tuned-domaine</b> — <span class="muted">LODO groupé par source, jamais par dataset</span></div><div class="res">72.8 vs 72.3</div></div><div class="trow"><div class="vd">✅</div><div class="body"><b>Routeur > ensemble plat</b> — <span class="muted">spécialisation + routage fin battent la fusion</span></div><div class="res">+1.48</div></div><div class="trow"><div class="vd">❌</div><div class="body"><b>Extension +29 ds "faciles"</b> — <span class="muted">harvest ciblé regret : le scale-up naïf dégrade</span></div><div class="res">−0.29, négatif documenté</div></div><div class="trow"><div class="vd">✅</div><div class="body"><b>Séquestre scellé</b> — <span class="muted">29 jeux/sources jamais vus, réservés à la réplication</span></div><div class="res">#22</div></div><div class="trow"><div class="vd">⏳</div><div class="body"><b>MetaOD (baseline concurrente)</b> — <span class="muted">reproduite sur notre corpus/protocole</span></div><div class="res">verdict en cours</div></div><div class="trow"><div class="vd">✅</div><div class="body"><b>Seuillage non supervisé</b> — <span class="muted">une constante calibrée bat 10 méthodes adaptatives testées</span></div><div class="res">résultat différenciant</div></div></div>
+</div><div class="viewwrap" data-v="lessons">
+<p class="eyebrow">Enseignements</p>
+<h1>Ce que le tabulaire <em>nous apprend</em></h1>
+<p class="lede">Principes dégagés dans la quête du meilleur score tabulaire.</p>
+<div class="lesson"><h4>Les méthodes simples restent dures à battre</h4><p>IForest, vieux de plus de quinze ans, reste une base très difficile à battre en moyenne — aucun détecteur profond ne s'impose.</p></div><div class="lesson"><h4>Le levier est la sélection, pas l'architecture</h4><p>Router ou spécialiser par domaine bat toute fusion plate, de façon reproductible et significative.</p></div><div class="lesson"><h4>Grouper par SOURCE, pas par jeu isolé</h4><p>Deux jeux d'un même dépôt partagent du signal — les statistiques, folds et séquestres groupés par source évitent une fuite optimiste.</p></div><div class="lesson"><h4>Qualité curée &gt; volume brut</h4><p>Étendre le corpus de 502 à 531 jeux (+29 « faciles ») a dégradé le routeur — un corpus plus grand mais moins discipliné peut activement nuire.</p></div><div class="lesson"><h4>Natif vs proxy : une distinction qui compte</h4><p>Beaucoup de jeux « anomalie » dérivent en réalité d'une classe rare de classification — la validité réelle d'un gain en dépend.</p></div>
+<a class="crosslink" href="https://cyril-bgs-dev-tech.github.io/anomaly_tsad/">→ Voir le volet séries temporelles</a>
+</div>
+</main>
+</div>
+
+<script>
+function toggleTheme(){
+  const r=document.documentElement;
+  const c=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  r.setAttribute('data-theme', c==='dark'?'light':'dark');
+}
+document.querySelectorAll('.navlink').forEach(n=>n.addEventListener('click',()=>{
+  const v=n.dataset.v;
+  document.querySelectorAll('.navlink').forEach(x=>x.classList.toggle('active',x===n));
+  document.querySelectorAll('.viewwrap').forEach(x=>x.classList.toggle('active',x.dataset.v===v));
+  window.scrollTo(0,0);
+}));
+function setMode(btn){
+  const seg=btn.closest('.seg'); const mode=btn.dataset.mode;
+  seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b===btn));
+  seg.classList.toggle('cold', mode==='cold'); seg.classList.toggle('warm', mode==='warm');
+  document.querySelectorAll('[data-mode-panel]').forEach(p=>{
+    p.style.display = (p.dataset.modePanel===mode) ? '' : 'none';
+  });
+}
+</script>
+
+</body>
+</html>
