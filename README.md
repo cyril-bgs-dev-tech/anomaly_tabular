@@ -65,5 +65,18 @@ Contre **OUTFORMER**, modèle fondation récent, comparaison tentée sur le sous
 
 ## Reproduire
 
-Résultats bruts versionnés : [`results/router_v5.csv`](results/router_v5.csv) — 502 jeux, colonnes `router`, `ens18`, `knn_rail`, `tuned_dom`, `oracle`.
-Tableau par domaine : [`results/auroc_par_domaine.md`](results/auroc_par_domaine.md).
+Le chiffre du titre, **72,8**, vient de
+[`results/router_lodosrc_actions_strict.csv`](results/router_lodosrc_actions_strict.csv) —
+502 jeux, LODO groupé par source, colonnes `router_src`, `ens18`, `tuned_dom`, `oracle`. C'est
+lui qui fait foi ; les moyennes de ses colonnes redonnent 72,79 · 71,31 · 72,31 · 78,71.
+
+| fichier | ce qu'il porte |
+|---|---|
+| [`router_lodosrc_actions_strict.csv`](results/router_lodosrc_actions_strict.csv) | **le protocole du titre** — source-strict, 502 jeux |
+| [`router_v5.csv`](results/router_v5.csv) | la variante LODO standard, pour comparaison |
+| [`router_vs_outformer_v2.csv`](results/router_vs_outformer_v2.csv) | le duel contre OUTFORMER, 25 jeux communs |
+| [`metaod_verdict.csv`](results/metaod_verdict.csv) | la comparaison à MetaOD |
+
+⚠️ **Les deux fichiers de routeur ne décrivent pas le même protocole**, et leurs moyennes
+diffèrent de deux dixièmes de point. `router_src` est le régime **strict** — regroupement par
+source, plus dur, et c'est celui que ce dépôt publie comme résultat.
