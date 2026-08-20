@@ -120,6 +120,18 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:v
 .crosslink{display:inline-flex;align-items:center;gap:6px;margin-top:26px;font-size:14px;
   color:var(--a1);text-decoration:none;font-weight:600}
 .crosslink:hover{text-decoration:underline}
+/* sélecteur segmenté enrichi (sous-corpus, régime…) */
+.seg.big{padding:4px;border-radius:11px}
+.seg.big button{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;font-size:12.5px;
+  border-radius:8px;transition:background .15s,color .15s}
+.seg.big button:hover:not(.on){color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.seg.big button .cnt{font-family:var(--mono);font-size:10.5px;font-weight:600;padding:1px 7px;
+  border-radius:20px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--faint)}
+.seg.big button.on .cnt{background:color-mix(in srgb,var(--a1) 15%,transparent);color:var(--a1)}
+.seg.all button.on,.seg.native button.on,.seg.proxy button.on{color:var(--a1)}
+.seg.native button.on .cnt{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.seg.proxy button.on .cnt{background:color-mix(in srgb,var(--a2) 16%,transparent);color:var(--a2)}
+.subhint{font-family:var(--mono);font-size:11px;color:var(--faint);margin:-4px 0 12px}
 .viewwrap{display:none}
 .viewwrap.active{display:block}
 @media print{ nav.side{display:none} .app{display:block} main{max-width:100%;padding:0} }
@@ -194,7 +206,11 @@ Mellon University, ouvert, référence standard de nombreux travaux depuis.</p>
 <div class="scroll"><table><thead><tr><th>Modèle</th><th>AUROC</th><th>AUPR</th></tr></thead><tbody><tr class="tot"><td>★ Champion (nous)</td><td class="best">0.789</td><td>0.408</td></tr><tr class=""><td>MCD</td><td class="">0.776</td><td>0.398</td></tr><tr class=""><td>IForest</td><td class="">0.762</td><td>0.388</td></tr><tr class=""><td>COPOD</td><td class="">0.744</td><td>0.352</td></tr><tr class=""><td>ECOD</td><td class="">0.742</td><td>0.358</td></tr><tr class=""><td>HBOS</td><td class="">0.740</td><td>0.370</td></tr><tr><td>OUTFORMER <span class="pill">référence externe</span></td><td>0.926</td><td class="oecell">—</td></tr></tbody></table></div>
 <p class="note">★ Notre système (méta-routeur label-free MRCD∪IForest∪KNN), seul à dépasser
 IForest de façon significative (+0.027, p=0.001, pré-enregistré). OUTFORMER (modèle fondation
-zero-shot, poids non publics) : score rapporté par ses auteurs sur ADBench, non reproduit ici.</p>
+zero-shot, poids non publics) : score rapporté par ses auteurs sur ADBench, non reproduit ici.
+Comparaison honnête tentée séparément pour le routeur source-strict actuel (502 ds) sur le
+sous-ensemble ADBench commun avec leur Table 37 : seuls 25/45 de leurs jeux sont dans notre
+corpus curé, AUPRC recalculée depuis nos scores bruts — routeur 66.47 vs OUTFORMER 65.75
+(Δ+0.73pt, p=0.65, non significatif). Pas un argument de vente, une vérification honnête.</p>
 </div><div class="viewwrap" data-v="ext">
 <p class="eyebrow">Benchmark 2 · notre extension</p>
 <h1>Un benchmark <em>par domaine</em>, curé et vérifié</h1>
@@ -208,11 +224,33 @@ en <b>LODO groupé par source</b> (jamais par jeu de données isolé).</p>
  <div class="card stat"><div class="n ">108/502</div><div class="l">anomalies natives (vs proxy)</div></div>
 </div>
 <h3>Système routé vs les meilleures approches simples, par domaine</h3>
-<div class="scroll"><table><thead><tr><th>Domaine</th><th>n</th><th>Routeur (nous)</th><th>Spécialisé/domaine</th><th>Ensemble fixe</th><th>Oracle</th></tr></thead><tbody><tr><td>Médical</td><td class="muted">45</td><td class="best">69.5</td><td class="">69.4</td><td class="">69.4</td><td class="oecell">74.8</td></tr><tr><td>Pharma</td><td class="muted">40</td><td class="">58.3</td><td class="best">58.7</td><td class="">57.5</td><td class="oecell">61.7</td></tr><tr><td>Vision</td><td class="muted">35</td><td class="best">82.0</td><td class="">80.1</td><td class="">80.1</td><td class="oecell">83.4</td></tr><tr><td>Finance</td><td class="muted">32</td><td class="best">69.9</td><td class="">69.1</td><td class="">69.1</td><td class="oecell">73.5</td></tr><tr><td>Agriculture</td><td class="muted">32</td><td class="">75.0</td><td class="best">76.0</td><td class="">73.3</td><td class="oecell">83.8</td></tr><tr><td>Audio</td><td class="muted">28</td><td class="best">77.4</td><td class="">75.2</td><td class="">74.8</td><td class="oecell">85.6</td></tr><tr><td>Réseau</td><td class="muted">26</td><td class="">66.7</td><td class="best">67.8</td><td class="">65.9</td><td class="oecell">73.1</td></tr><tr><td>Environnement</td><td class="muted">26</td><td class="best">74.5</td><td class="">70.7</td><td class="">64.7</td><td class="oecell">80.3</td></tr><tr><td>Agroalimentaire</td><td class="muted">24</td><td class="">63.8</td><td class="best">65.8</td><td class="best">65.8</td><td class="oecell">73.0</td></tr><tr><td>Industrie</td><td class="muted">23</td><td class="best">79.4</td><td class="">79.2</td><td class="">77.9</td><td class="oecell">82.8</td></tr><tr><td>Activité humaine</td><td class="muted">23</td><td class="best">71.4</td><td class="">70.7</td><td class="">68.9</td><td class="oecell">79.8</td></tr><tr><td>Énergie</td><td class="muted">23</td><td class="">75.5</td><td class="best">77.8</td><td class="">75.3</td><td class="oecell">84.5</td></tr><tr><td>Chimie</td><td class="muted">22</td><td class="best">76.7</td><td class="">75.6</td><td class="">74.7</td><td class="oecell">81.7</td></tr><tr><td>Transport</td><td class="muted">22</td><td class="best">74.9</td><td class="">74.1</td><td class="">74.1</td><td class="oecell">79.9</td></tr><tr><td>Matériaux</td><td class="muted">21</td><td class="">82.0</td><td class="best">83.0</td><td class="">80.7</td><td class="oecell">87.9</td></tr><tr><td>Éducation</td><td class="muted">21</td><td class="best">65.7</td><td class="">64.1</td><td class="">64.0</td><td class="oecell">74.8</td></tr><tr><td>Physique</td><td class="muted">20</td><td class="best">77.4</td><td class="">76.4</td><td class="">76.2</td><td class="oecell">84.0</td></tr><tr><td>Génomique</td><td class="muted">20</td><td class="best">80.8</td><td class="">78.5</td><td class="">79.7</td><td class="oecell">86.9</td></tr><tr><td>Texte</td><td class="muted">19</td><td class="">73.6</td><td class="best">74.7</td><td class="">73.9</td><td class="oecell">79.7</td></tr><tr class="tot"><td>GLOBAL</td><td class="muted">502</td><td>72.79</td><td>72.31</td><td>71.31</td><td class="oecell">78.71</td></tr></tbody></table></div>
+<div data-panels>
+<div class="controls">
+ <span class="lbl">Sous-corpus</span>
+ <div class="seg big all" data-axis="prov">
+  <button class="on" data-mode="all" onclick="setView(this)">Tout<span class="cnt">502</span></button>
+  <button data-mode="native" onclick="setView(this)">Natif<span class="cnt">108</span></button>
+  <button data-mode="proxy" onclick="setView(this)">Proxy<span class="cnt">394</span></button>
+ </div>
+</div>
+<p class="subhint">Provenance du label : anomalie native observée vs classe rare de
+classification rebaptisée « anomalie ». Mêmes modèles, même protocole LODO source-strict —
+seul le sous-ensemble de jeux évalués change.</p>
+<div data-panel="all">
+<div class="scroll"><table><thead><tr><th>Domaine</th><th>n</th><th>Routeur (nous)</th><th>Spécialisé/domaine</th><th>Ensemble fixe</th><th>Oracle</th></tr></thead><tbody><tr><td>Médical</td><td class="muted">45</td><td class="best">69.5</td><td class="">69.4</td><td class="">69.4</td><td class="oecell">74.8</td></tr><tr><td>Pharma</td><td class="muted">40</td><td class="">58.3</td><td class="best">58.7</td><td class="">57.5</td><td class="oecell">61.7</td></tr><tr><td>Vision</td><td class="muted">35</td><td class="best">82.0</td><td class="">80.1</td><td class="">80.1</td><td class="oecell">83.4</td></tr><tr><td>Agriculture</td><td class="muted">32</td><td class="">75.0</td><td class="best">76.0</td><td class="">73.3</td><td class="oecell">83.8</td></tr><tr><td>Finance</td><td class="muted">32</td><td class="best">69.9</td><td class="">69.1</td><td class="">69.1</td><td class="oecell">73.5</td></tr><tr><td>Audio</td><td class="muted">28</td><td class="best">77.4</td><td class="">75.2</td><td class="">74.8</td><td class="oecell">85.6</td></tr><tr><td>Réseau</td><td class="muted">26</td><td class="">66.7</td><td class="best">67.8</td><td class="">65.9</td><td class="oecell">73.1</td></tr><tr><td>Environnement</td><td class="muted">26</td><td class="best">74.5</td><td class="">70.7</td><td class="">64.7</td><td class="oecell">80.3</td></tr><tr><td>Agroalimentaire</td><td class="muted">24</td><td class="">63.8</td><td class="best">65.8</td><td class="best">65.8</td><td class="oecell">73.0</td></tr><tr><td>Activité humaine</td><td class="muted">23</td><td class="best">71.4</td><td class="">70.7</td><td class="">68.9</td><td class="oecell">79.8</td></tr><tr><td>Énergie</td><td class="muted">23</td><td class="">75.5</td><td class="best">77.8</td><td class="">75.3</td><td class="oecell">84.5</td></tr><tr><td>Industrie</td><td class="muted">23</td><td class="best">79.4</td><td class="">79.2</td><td class="">77.9</td><td class="oecell">82.8</td></tr><tr><td>Transport</td><td class="muted">22</td><td class="best">74.9</td><td class="">74.1</td><td class="">74.1</td><td class="oecell">79.9</td></tr><tr><td>Chimie</td><td class="muted">22</td><td class="best">76.7</td><td class="">75.6</td><td class="">74.7</td><td class="oecell">81.7</td></tr><tr><td>Éducation</td><td class="muted">21</td><td class="best">65.7</td><td class="">64.1</td><td class="">64.0</td><td class="oecell">74.8</td></tr><tr><td>Matériaux</td><td class="muted">21</td><td class="">82.0</td><td class="best">83.0</td><td class="">80.7</td><td class="oecell">87.9</td></tr><tr><td>Génomique</td><td class="muted">20</td><td class="best">80.8</td><td class="">78.5</td><td class="">79.7</td><td class="oecell">86.9</td></tr><tr><td>Physique</td><td class="muted">20</td><td class="best">77.4</td><td class="">76.4</td><td class="">76.2</td><td class="oecell">84.0</td></tr><tr><td>Texte</td><td class="muted">19</td><td class="">73.6</td><td class="best">74.7</td><td class="">73.9</td><td class="oecell">79.7</td></tr><tr class="tot"><td>GLOBAL</td><td class="muted">502</td><td>72.79</td><td>72.31</td><td>71.31</td><td class="oecell">78.71</td></tr></tbody></table></div>
+<p class="note"><b>Corpus complet — 502 jeux, 440 sources, 19 domaines.</b> Sur l'ensemble du corpus curé, le routeur bat l'ensemble fixe de <b>+1.48</b> et devance la spécialisation par domaine de <b>+0.48</b> — protocole et chiffres pré-enregistrés avant réplication (29 jeux/sources scellés, jamais vus pendant le réglage).</p>
+</div>
+<div data-panel="native" style="display:none">
+<div class="scroll"><table><thead><tr><th>Domaine</th><th>n</th><th>Routeur (nous)</th><th>Spécialisé/domaine</th><th>Ensemble fixe</th><th>Oracle</th></tr></thead><tbody><tr><td>Pharma</td><td class="muted">30</td><td class="">56.1</td><td class="best">56.3</td><td class="">55.4</td><td class="oecell">58.4</td></tr><tr><td>Réseau</td><td class="muted">26</td><td class="">66.7</td><td class="best">67.8</td><td class="">65.9</td><td class="oecell">73.1</td></tr><tr><td>Médical</td><td class="muted">23</td><td class="best">72.0</td><td class="">71.8</td><td class="">71.8</td><td class="oecell">76.6</td></tr><tr><td>Industrie</td><td class="muted">10</td><td class="best">81.3</td><td class="">80.8</td><td class="">79.7</td><td class="oecell">83.5</td></tr><tr><td>Finance</td><td class="muted">8</td><td class="best">68.1</td><td class="">67.7</td><td class="">67.7</td><td class="oecell">71.3</td></tr><tr><td>Texte</td><td class="muted">5</td><td class="">81.6</td><td class="best">82.3</td><td class="">80.5</td><td class="oecell">86.7</td></tr><tr><td>Physique</td><td class="muted">3</td><td class="best">71.0</td><td class="">68.0</td><td class="">66.1</td><td class="oecell">82.4</td></tr><tr><td>Génomique</td><td class="muted">2</td><td class="best">93.4</td><td class="">92.5</td><td class="">92.2</td><td class="oecell">97.0</td></tr><tr><td>Chimie</td><td class="muted">1</td><td class="">56.1</td><td class="best">57.5</td><td class="best">57.5</td><td class="oecell">72.6</td></tr><tr class="tot"><td>GLOBAL</td><td class="muted">108</td><td>67.53</td><td>67.70</td><td>66.75</td><td class="oecell">71.91</td></tr></tbody></table></div>
+<p class="note"><b>Anomalies natives — 108 jeux, 77 sources, 9 domaines seulement</b> (les 10 autres domaines n'en contiennent aucun). Le label désigne une vraie anomalie observée, pas une classe rare de classification rebaptisée. C'est le sous-corpus le plus proche de la réalité métier, et le plus dur : 67.53 contre 74.23 sur le proxy. Ici le routeur bat l'ensemble fixe de <b>+0.78</b> et passe derrière la spécialisation par domaine de <b>−0.17</b> : l'avance globale du routeur est donc majoritairement portée par les jeux proxy. Effectifs réduits (plusieurs domaines à moins de 5 jeux) — à lire comme un contrôle de robustesse, pas comme un classement significatif.</p>
+</div>
+<div data-panel="proxy" style="display:none">
+<div class="scroll"><table><thead><tr><th>Domaine</th><th>n</th><th>Routeur (nous)</th><th>Spécialisé/domaine</th><th>Ensemble fixe</th><th>Oracle</th></tr></thead><tbody><tr><td>Vision</td><td class="muted">35</td><td class="best">82.0</td><td class="">80.1</td><td class="">80.1</td><td class="oecell">83.4</td></tr><tr><td>Agriculture</td><td class="muted">32</td><td class="">75.0</td><td class="best">76.0</td><td class="">73.3</td><td class="oecell">83.8</td></tr><tr><td>Audio</td><td class="muted">28</td><td class="best">77.4</td><td class="">75.2</td><td class="">74.8</td><td class="oecell">85.6</td></tr><tr><td>Environnement</td><td class="muted">26</td><td class="best">74.5</td><td class="">70.7</td><td class="">64.7</td><td class="oecell">80.3</td></tr><tr><td>Agroalimentaire</td><td class="muted">24</td><td class="">63.8</td><td class="best">65.8</td><td class="best">65.8</td><td class="oecell">73.0</td></tr><tr><td>Finance</td><td class="muted">24</td><td class="best">70.5</td><td class="">69.5</td><td class="">69.5</td><td class="oecell">74.2</td></tr><tr><td>Activité humaine</td><td class="muted">23</td><td class="best">71.4</td><td class="">70.7</td><td class="">68.9</td><td class="oecell">79.8</td></tr><tr><td>Énergie</td><td class="muted">23</td><td class="">75.5</td><td class="best">77.8</td><td class="">75.3</td><td class="oecell">84.5</td></tr><tr><td>Médical</td><td class="muted">22</td><td class="best">67.0</td><td class="">66.9</td><td class="">66.9</td><td class="oecell">72.9</td></tr><tr><td>Transport</td><td class="muted">22</td><td class="best">74.9</td><td class="">74.1</td><td class="">74.1</td><td class="oecell">79.9</td></tr><tr><td>Chimie</td><td class="muted">21</td><td class="best">77.7</td><td class="">76.6</td><td class="">75.5</td><td class="oecell">82.1</td></tr><tr><td>Éducation</td><td class="muted">21</td><td class="best">65.7</td><td class="">64.1</td><td class="">64.0</td><td class="oecell">74.8</td></tr><tr><td>Matériaux</td><td class="muted">21</td><td class="">82.0</td><td class="best">83.0</td><td class="">80.7</td><td class="oecell">87.9</td></tr><tr><td>Génomique</td><td class="muted">18</td><td class="best">79.5</td><td class="">76.9</td><td class="">78.3</td><td class="oecell">85.8</td></tr><tr><td>Physique</td><td class="muted">17</td><td class="best">78.5</td><td class="">77.9</td><td class="">78.0</td><td class="oecell">84.3</td></tr><tr><td>Texte</td><td class="muted">14</td><td class="">70.8</td><td class="best">72.0</td><td class="">71.5</td><td class="oecell">77.1</td></tr><tr><td>Industrie</td><td class="muted">13</td><td class="best">78.0</td><td class="">77.9</td><td class="">76.5</td><td class="oecell">82.3</td></tr><tr><td>Pharma</td><td class="muted">10</td><td class="">64.9</td><td class="best">65.8</td><td class="">63.8</td><td class="oecell">71.7</td></tr><tr class="tot"><td>GLOBAL</td><td class="muted">394</td><td>74.23</td><td>73.59</td><td>72.56</td><td class="oecell">80.58</td></tr></tbody></table></div>
+<p class="note"><b>Proxy de classe rare — 394 jeux, 363 sources, 18 domaines.</b> Jeux de classification dont une classe minoritaire a été rebaptisée « anomalie » : la convention dominante de l'écosystème (ADBench inclus), mais un régime plus facile (74.23 vs 67.53 en natif) et pas garant de validité métier. Sur ce sous-corpus le routeur bat l'ensemble fixe de <b>+1.67</b> et devance la spécialisation par domaine de <b>+0.64</b>.</p>
+</div>
+</div>
 <p class="note">Oracle = sélection parfaite a posteriori (triche les labels de test, plafond
-théorique non déployable). Vert = meilleur de la ligne. Le routeur bat l'ensemble fixe de
-+1.48 et la spécialisation simple de +0.48 — protocole et chiffres
-pré-enregistrés avant réplication (29 jeux/sources scellés, jamais vus pendant le réglage).</p>
+théorique non déployable). Vert = meilleur de la ligne. AUROC×100.</p>
 </div><div class="viewwrap" data-v="tests">
 <p class="eyebrow">Synthèse</p>
 <h1>Tous les constats <span class="muted" style="font-size:.55em">tabulaire</span></h1>
@@ -240,12 +278,18 @@ document.querySelectorAll('.navlink').forEach(n=>n.addEventListener('click',()=>
   document.querySelectorAll('.viewwrap').forEach(x=>x.classList.toggle('active',x.dataset.v===v));
   window.scrollTo(0,0);
 }));
-function setMode(btn){
-  const seg=btn.closest('.seg'); const mode=btn.dataset.mode;
+/* Sélecteurs segmentés. Un bloc [data-panels] contient 1..n axes (.seg[data-axis]) et autant
+   de panneaux [data-panel] que de combinaisons ; la clé est la concaténation des modes actifs
+   dans l'ordre des axes ("warm|natif"). Un seul axe -> clé = le mode ("native"). */
+function setView(btn){
+  const seg=btn.closest('.seg'), scope=btn.closest('[data-panels]'), mode=btn.dataset.mode;
   seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b===btn));
-  seg.classList.toggle('cold', mode==='cold'); seg.classList.toggle('warm', mode==='warm');
-  document.querySelectorAll('[data-mode-panel]').forEach(p=>{
-    p.style.display = (p.dataset.modePanel===mode) ? '' : 'none';
+  ['cold','warm','all','natif','construit','native','proxy']
+    .forEach(m=>seg.classList.toggle(m, m===mode));
+  const key=[...scope.querySelectorAll('.seg[data-axis]')]
+    .map(s=>s.querySelector('button.on').dataset.mode).join('|');
+  scope.querySelectorAll('[data-panel]').forEach(p=>{
+    p.style.display = (p.dataset.panel===key) ? '' : 'none';
   });
 }
 </script>
