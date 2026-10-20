@@ -272,12 +272,21 @@ function toggleTheme(){
   const c=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
   r.setAttribute('data-theme', c==='dark'?'light':'dark');
 }
-document.querySelectorAll('.navlink').forEach(n=>n.addEventListener('click',()=>{
-  const v=n.dataset.v;
+/* Une vue par entrée du menu ; l'adresse garde la vue ouverte (#bench, #ext...) pour les liens directs. */
+function showView(v){
+  const n=document.querySelector('.navlink[data-v="'+v+'"]');
+  if(!n)return false;
   document.querySelectorAll('.navlink').forEach(x=>x.classList.toggle('active',x===n));
   document.querySelectorAll('.viewwrap').forEach(x=>x.classList.toggle('active',x.dataset.v===v));
+  return true;
+}
+document.querySelectorAll('.navlink').forEach(n=>n.addEventListener('click',()=>{
+  showView(n.dataset.v);
+  history.replaceState(null,'','#'+n.dataset.v);
   window.scrollTo(0,0);
 }));
+showView(location.hash.slice(1));
+window.addEventListener('hashchange',()=>showView(location.hash.slice(1)));
 /* Sélecteurs segmentés. Un bloc [data-panels] contient 1..n axes (.seg[data-axis]) et autant
    de panneaux [data-panel] que de combinaisons ; la clé est la concaténation des modes actifs
    dans l'ordre des axes ("warm|natif"). Un seul axe -> clé = le mode ("native"). */

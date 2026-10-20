@@ -9,7 +9,16 @@
 | **502** jeux · 19 domaines métier | **440** sources indépendantes | **72.8** AUROC×100 |
 | corpus étendu et curé | regroupement anti-fuite | *headline pré-enregistré* |
 
-📊 **Présentation complète** : [cyril-bgs-dev-tech.github.io/anomaly_tabular](https://cyril-bgs-dev-tech.github.io/anomaly_tabular/) — résultats par domaine, tous les constats, y compris les négatifs.
+### ▶ [Ouvrir la présentation interactive](https://cyril-bgs-dev-tech.github.io/anomaly_tabular/)
+
+[![Présentation interactive, accueil : 502 jeux, 440 sources, 72,8 d'AUROC préenregistré](assets/apercu-accueil.png)](https://cyril-bgs-dev-tech.github.io/anomaly_tabular/)
+
+| [Notre extension : 19 domaines, routeur contre oracle](https://cyril-bgs-dev-tech.github.io/anomaly_tabular/#ext) | [Tous les constats, négatifs compris](https://cyril-bgs-dev-tech.github.io/anomaly_tabular/#tests) |
+|---|---|
+| [![Notre extension : 19 domaines, routeur contre oracle](assets/apercu-extension.png)](https://cyril-bgs-dev-tech.github.io/anomaly_tabular/#ext) | [![Tous les constats](assets/apercu-constats.png)](https://cyril-bgs-dev-tech.github.io/anomaly_tabular/#tests) |
+
+Chaque vue s'ouvre directement : [benchmark de référence](https://cyril-bgs-dev-tech.github.io/anomaly_tabular/#bench) · [extension](https://cyril-bgs-dev-tech.github.io/anomaly_tabular/#ext) · [constats](https://cyril-bgs-dev-tech.github.io/anomaly_tabular/#tests) · [enseignements](https://cyril-bgs-dev-tech.github.io/anomaly_tabular/#lessons).
+
 🔗 Projet frère, volet séries temporelles : [anomaly_tsad](https://github.com/cyril-bgs-dev-tech/anomaly_tsad)
 
 ---
